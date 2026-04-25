@@ -1,0 +1,33 @@
+## Visual Studio build artifacts
+[Bb]in/
+[Oo]bj/
+[Rr]elease/
+[Dd]ebug/
+[Tt]est[Rr]esults/
+
+## Visual Studio cache and settings
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## User-specific files
+appsettings.json
+appsettings.Development.json
+appsettings.*.json
+!appsettings.Example.json
+
+## SQL Server artifacts
+*.mdf
+*.ldf
+*.ndf
+
+## VS Code
+.vscode/
+.history/
+
+## Others
+node_modules/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,177 @@
+@model ASC.Web.Areas.Configuration.Models.MasterKeysViewModel
+@{
+    Layout = "_SecureLayout";
+}
+
+<div class="row"></div>
+<div class="row padding-top-20px padding-left-20px padding-right-20px">
+    <div class="row z-depth-3">
+        <div class="col s12 padding-0px">
+            <div class="section white-text padding-left-10px blue-grey lighten-1">
+                <h5>Master Keys</h5>
+            </div>
+            <div class="divider"></div>
+            <div class="col s12 padding-bottom-15px">
+                @if (Model.MasterKeys != null)
+                {
+                    @* Display List of Master Keys *@
+                    <table class="highlight centered" id="tblMasterKeys">
+                        <thead>
+                            <tr>
+                                <th data-field="RowKey">Row Key</th>
+                                <th data-field="PartitionKey">Partition Key</th>
+                                <th data-field="Name">Name</th>
+                                <th data-field="IsActive">Is Active</th>
+                                <th data-field="IsActiveImg">Is Active</th>
+                                <th data-field="Actions">Edit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var masterKey in Model.MasterKeys)
+                            {
+                                <tr>
+                                    <td>@masterKey.RowKey</td>
+                                    <td>@masterKey.PartitionKey</td>
+                                    <td>@masterKey.Name</td>
+                                    <td>@masterKey.IsActive</td>
+                                    <td>
+                                        @if (masterKey.IsActive)
+                                        {
+                                            <i class="material-icons green-text">check_circle</i>
+                                        }
+                                        else
+                                        {
+                                            <i class="material-icons red-text">cancel</i>
+                                        }
+                                    </td>
+                                    <td>
+                                        <i class="small material-icons edit cursor-hand">mode_edit</i>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="card blue-grey lighten-1">
+                        <div class="card-content white-text">
+                            <span class="card-title">No Master Keys found!!!</span>
+                            <p>No Master Keys found, please add a Master Key to system.</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row"></div>
+
+@* Details Section *@
+<div class="row z-depth-3 padding-left-20px padding-right-20px">
+    <div class="col s12 padding-8px">
+        <div class="section white-text padding-left-10px blue-grey lighten-1">
+            <h5>Master Key Details</h5>
+        </div>
+        <div class="divider"></div>
+        <form asp-controller="MasterData" asp-action="MasterKeys" method="post" class="col s12" id="formMasterKey">
+            <input type="hidden" asp-for="IsEdit" />
+            <input type="hidden" asp-for="MasterKeyInContext.RowKey" />
+            <input type="hidden" asp-for="MasterKeyInContext.PartitionKey" />
+
+            <div class="row" style="padding-top:15px">
+                <div class="input-field col s4">
+                    <input asp-for="MasterKeyInContext.RowKey" id="Input_MasterKey_RowKey" disabled="disabled" />
+                    <label asp-for="MasterKeyInContext.RowKey"></label>
+                </div>
+                <div class="input-field col s4">
+                    <input asp-for="MasterKeyInContext.Name" class="validate" />
+                    <label asp-for="MasterKeyInContext.Name"></label>
+                </div>
+                <div class="input-field col s4" style="padding-top:12px">
+                    <div class="switch">
+                        <label>
+                            Is Active
+                            <input asp-for="MasterKeyInContext.IsActive" class="validate" />
+                            <span class="lever"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="input-field col s8 right-align">
+                    <button class="btn waves-effect waves-light btnSubmit teal"
+                            type="submit" name="action">
+                        Create
+                        <i class="material-icons right">send</i>
+                    </button>
+                    <button class="btn waves-effect waves-light reset red lighten-1"
+                            type="button" name="action">
+                        Reset
+                    </button>
+                </div>
+            </div>
+            <div class="row col s12 right-align" asp-validation-summary="All"></div>
+        </form>
+    </div>
+
+    <div class="row"></div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Initialize DataTable to show List of Master Keys
+            var table = $('#tblMasterKeys').DataTable({
+                pageLength: 3,
+                lengthMenu: [[3, 5, 10, 'All'], [3, 5, 10, 'All']]
+            });
+
+            // Set Styles for DataTable
+            $('#tblMasterKeys').css("width", "100%");
+            $('select[name="tblMasterKeys_length"]').formSelect();
+
+            // Get the column API object — ẩn Partition Key (col 1) và IsActive text (col 3)
+            table.column(1).visible(false);
+            table.column(3).visible(false);
+
+            // Handle Reset functionality
+            $(document).on('click', '.reset', function () {
+                $('#formMasterKey')[0].reset();
+                $('.btnSubmit').text('Create');
+                $('#IsEdit').val('False');
+            });
+
+            // On click of Edit icon, populate the details section
+            $(document).on('click', '.edit', function () {
+                // DataTable.row().data() trả về full data array (tất cả cột, kể cả cột ẩn)
+                // Thứ tự: [0]=RowKey, [1]=PartitionKey, [2]=Name, [3]=IsActive(text), [4]=IsActive(icon), [5]=Edit
+                var rowData = $('#tblMasterKeys').DataTable().row($(this).parents('tr')).data();
+
+                $('#IsEdit').val('True');
+
+                // Map Row Key (hidden input để submit + display input)
+                $('#MasterKeyInContext_RowKey').val(rowData[0]);
+                $('#Input_MasterKey_RowKey').val(rowData[0]);
+
+                // Map Partition Key
+                $('#MasterKeyInContext_PartitionKey').val(rowData[1]);
+
+                // Map Name — phải trigger change để Materialize label active
+                var $nameInput = $('#MasterKeyInContext_Name');
+                $nameInput.val(rowData[2]);
+                $nameInput.trigger('change');
+                $nameInput.addClass('valid');
+
+                // Map IsActive (cột 3 chứa 'True'/'False' string)
+                var isActive = rowData[3].toString().trim() === 'True';
+                $('#MasterKeyInContext_IsActive').prop('checked', isActive);
+
+                $('.btnSubmit').html('Save <i class="material-icons right">save</i>');
+                M.updateTextFields();
+            });
+        });
+    </script>
+}
