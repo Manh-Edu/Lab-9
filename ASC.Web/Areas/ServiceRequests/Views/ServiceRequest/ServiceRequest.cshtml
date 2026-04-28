@@ -1,0 +1,88 @@
+@model ASC.Web.Areas.ServiceRequests.Models.NewServiceRequestViewModel
+@{
+    Layout = "_SecureLayout";
+    ViewData["Title"] = "New Service Request";
+    var vehicleTypes = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)(ViewBag.VehicleTypes ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>());
+    var services = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)(ViewBag.Services ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>());
+}
+
+<div class="row"></div>
+<div class="row padding-top-20px padding-left-20px padding-right-20px">
+    <div class="row z-depth-3">
+        <div class="col s12 padding-0px">
+            <div class="section white-text padding-left-10px blue-grey lighten-1">
+                <h5>New Service Request</h5>
+            </div>
+            <div class="divider"></div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="card-panel green lighten-4 green-text text-darken-3">@TempData["Success"]</div>
+            }
+
+            <form asp-controller="ServiceRequest" asp-action="ServiceRequest" method="post" class="col s12" id="frmServiceRequest">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="red-text"></div>
+
+                <div class="row">
+                    <div class="input-field col s12 m6">
+                        <input asp-for="VehicleName" class="validate" />
+                        <label asp-for="VehicleName"></label>
+                        <span asp-validation-for="VehicleName" class="red-text helper-text"></span>
+                    </div>
+
+                    <div class="input-field col s12 m6">
+                        <select asp-for="VehicleType" asp-items="vehicleTypes">
+                            <option value="">--- Select Vehicle Type ---</option>
+                        </select>
+                        <label asp-for="VehicleType"></label>
+                        <span asp-validation-for="VehicleType" class="red-text helper-text"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="input-field col s12 m6">
+                        <select asp-for="RequestedServices" asp-items="services">
+                            <option value="">--- Select Service ---</option>
+                        </select>
+                        <label asp-for="RequestedServices"></label>
+                        <span asp-validation-for="RequestedServices" class="red-text helper-text"></span>
+                    </div>
+
+                    <div class="input-field col s12 m6">
+                        <input asp-for="RequestedDate" type="date" class="validate" />
+                        <label asp-for="RequestedDate"></label>
+                        <span asp-validation-for="RequestedDate" class="red-text helper-text"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col s12 right-align padding-bottom-20px">
+                        <button class="btn waves-effect waves-light btnSubmit" type="submit">
+                            Submit <i class="material-icons right">send</i>
+                        </button>
+                        <button class="btn waves-effect waves-light reset red lighten-1" type="button">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            $('select').formSelect();
+            M.updateTextFields();
+            $(document).on("click", ".reset", function () {
+                $('#frmServiceRequest')[0].reset();
+                $('select').formSelect();
+                M.updateTextFields();
+            });
+        });
+    </script>
+}

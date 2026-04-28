@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using ASC.Model.BaseTypes;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,6 +44,16 @@ namespace ASC.DataAccess
         public async Task<IEnumerable<T>> FindAllAsync()
         {
             return await _dbSet.ToListAsync();
+        }
+
+        public async Task<IEnumerable<T>> FindAllByQuery(Expression<Func<T, bool>> filter)
+        {
+            return await _dbSet.Where(filter).ToListAsync();
+        }
+
+        public async Task<IEnumerable<T>> FindAllInAuditByQuery(Expression<Func<T, bool>> filter)
+        {
+            return await _dbSet.Where(filter).ToListAsync();
         }
     }
 }

@@ -1,0 +1,97 @@
+@model ASC.Web.Areas.ServiceRequests.Models.DashboardViewModel
+@{
+    var role = Model.CurrentRole ?? "User";
+    var canEdit = role == "Admin" || role == "Engineer";
+}
+
+<table class="highlight centered" id="tblServiceRequests">
+    <thead>
+        <tr>
+            <th>Vehicle Name</th>
+            <th>Vehicle Type</th>
+            <th>Service</th>
+            <th>Requested Date</th>
+            <th>Customer Email</th>
+            <th>Engineer</th>
+            <th>Status</th>
+            @if (canEdit)
+            {
+                <th>Action</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.ServiceRequests == null || Model.ServiceRequests.Count == 0)
+        {
+            <tr><td colspan="@(canEdit ? 8 : 7)">No service requests found.</td></tr>
+        }
+        else
+        {
+            foreach (var request in Model.ServiceRequests)
+            {
+                <tr>
+                    <td>@request.VehicleName</td>
+                    <td>@request.VehicleType</td>
+                    <td>@request.RequestedServices</td>
+                    <td>@(request.RequestedDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td>@request.PartitionKey</td>
+                    <td>@(string.IsNullOrEmpty(request.ServiceEngineer) ? "-" : request.ServiceEngineer)</td>
+                    <td>
+                        <span class="chip @(request.Status switch { "New" => "blue lighten-4", "InProgress" => "orange lighten-4", "Complete" => "green lighten-4", "Cancelled" => "red lighten-4", _ => "grey lighten-3" })">
+                            @request.Status
+                        </span>
+                    </td>
+                    @if (canEdit)
+                    {
+                        <td>
+                            <form asp-controller="Dashboard" asp-action="UpdateStatus" method="post" style="display:inline-flex; gap:5px;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="partitionKey" value="@request.PartitionKey" />
+                                <input type="hidden" name="rowKey" value="@request.RowKey" />
+                                <select name="status" class="browser-default" style="max-width:130px;">
+                                    @foreach (var s in new[] { "New", "InProgress", "Complete", "Cancelled" })
+                                    {
+                                        if (s == request.Status)
+                                        {
+                                            <option value="@s" selected>@s</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@s">@s</option>
+                                        }
+                                    }
+                                </select>
+                                @if (role == "Admin" && Model.AvailableEngineers.Count > 0)
+                                {
+                                    <select name="assignedEngineer" class="browser-default" style="max-width:160px;">
+                                        <option value="">-- Engineer --</option>
+                                        @foreach (var eng in Model.AvailableEngineers)
+                                        {
+                                            if (eng == request.ServiceEngineer)
+                                            {
+                                                <option value="@eng" selected>@eng</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@eng">@eng</option>
+                                            }
+                                        }
+                                    </select>
+                                }
+                                <button type="submit" class="btn-small waves-effect waves-light blue">Save</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<script>
+    $(document).ready(function () {
+        if ($.fn.dataTable && $.fn.dataTable.isDataTable('#tblServiceRequests') === false) {
+            $('#tblServiceRequests').DataTable({ "pageLength": 10, "order": [[3, "desc"]] });
+        }
+    });
+</script>

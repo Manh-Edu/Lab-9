@@ -26,7 +26,6 @@ namespace ASC.Web
 
             services.AddAuthentication().AddGoogle(options =>
             {
-                //IConfigurationSection googleAuthNSection = config.GetSection("Authentication:Google");
                 IConfigurationSection googleAuthNSection = configuration.GetSection("Google:Identity");
                 options.ClientId = googleAuthNSection["ClientId"]!;
                 options.ClientSecret = googleAuthNSection["ClientSecret"]!;
@@ -34,8 +33,17 @@ namespace ASC.Web
                 options.CorrelationCookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax;
             });
 
+            // Distributed Redis cache for Master Data
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = configuration["Redis:ConnectionString"];
+                options.InstanceName = configuration["Redis:InstanceName"];
+            });
+
             // Add MasterDataOperations
             services.AddScoped<IMasterDataOperations, MasterDataOperations>();
+            services.AddScoped<IMasterDataCacheOperations, MasterDataCacheOperations>();
+            services.AddScoped<IServiceRequestOperations, ServiceRequestOperations>();
             services.AddAutoMapper(typeof(ApplicationDbContext));
 
             return services;

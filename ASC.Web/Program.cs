@@ -1,4 +1,5 @@
-﻿using ASC.DataAccess;
+﻿using ASC.Business.Interfaces;
+using ASC.DataAccess;
 using ASC.Web;
 using ASC.Web.Configuration;
 using ASC.Web.Data;
@@ -93,6 +94,18 @@ using (var scope = app.Services.CreateScope())
 
     var navigationCache = scope.ServiceProvider.GetRequiredService<INavigationCacheOperations>();
     await navigationCache.CreateNavigationCacheAsync();
+
+    try
+    {
+        var masterDataCache = scope.ServiceProvider.GetRequiredService<IMasterDataCacheOperations>();
+        await masterDataCache.CreateMasterDataCacheAsync();
+    }
+    catch (Exception ex)
+    {
+        // Redis may not be running locally; log and continue
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogWarning(ex, "Failed to initialize MasterDataCache from Redis. App will start without preloaded cache.");
+    }
 }
 
 app.Run();
