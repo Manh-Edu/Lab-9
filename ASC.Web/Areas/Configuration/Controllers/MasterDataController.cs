@@ -11,6 +11,7 @@ using OfficeOpenXml;
 namespace ASC.Web.Areas.Configuration.Controllers
 {
     [Area("Configuration")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     public class MasterDataController : BaseController
     {
         private readonly IMasterDataOperations _masterDataOperations;
@@ -119,7 +120,7 @@ namespace ASC.Web.Areas.Configuration.Controllers
                 var masterDataValue = _mapper.Map<MasterDataValue>(masterValuesViewModel.MasterValueInContext);
 
                 masterDataValue.UpdatedBy = HttpContext.User.GetCurrentUserDetails().Name;
-                if (masterValuesViewModel.MasterValueInContext.IsEdit)
+                if (masterValuesViewModel.IsEdit)
                 {
                     await _masterDataOperations.UpdateMasterDataValueAsync(masterDataValue);
                 }

@@ -2,6 +2,7 @@
 @{
     var role = Model.CurrentRole ?? "User";
     var canEdit = role == "Admin" || role == "Engineer";
+    var actionColCount = (canEdit ? 1 : 0) + 1; // chat col always present
 }
 
 <table class="highlight centered" id="tblServiceRequests">
@@ -14,6 +15,7 @@
             <th>Customer Email</th>
             <th>Engineer</th>
             <th>Status</th>
+            <th>Chat</th>
             @if (canEdit)
             {
                 <th>Action</th>
@@ -23,7 +25,7 @@
     <tbody>
         @if (Model.ServiceRequests == null || Model.ServiceRequests.Count == 0)
         {
-            <tr><td colspan="@(canEdit ? 8 : 7)">No service requests found.</td></tr>
+            <tr><td colspan="@(canEdit ? 9 : 8)">No service requests found.</td></tr>
         }
         else
         {
@@ -40,6 +42,15 @@
                         <span class="chip @(request.Status switch { "New" => "blue lighten-4", "InProgress" => "orange lighten-4", "Complete" => "green lighten-4", "Cancelled" => "red lighten-4", _ => "grey lighten-3" })">
                             @request.Status
                         </span>
+                    </td>
+                    <td>
+                        <button type="button"
+                                class="btn-small waves-effect waves-light teal chat-open-btn"
+                                data-pk="@request.PartitionKey"
+                                data-rk="@request.RowKey"
+                                data-title="@request.VehicleName (@request.PartitionKey)">
+                            <i class="material-icons left">chat</i>Open
+                        </button>
                     </td>
                     @if (canEdit)
                     {

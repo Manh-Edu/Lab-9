@@ -48,7 +48,7 @@ namespace ASC.Web.Areas.Accounts.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
-        // Change parameter name to 'viewModel' to avoid Model Binding conflicts
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ServiceEngineers(ServiceEngineerViewModel viewModel)
         {
             viewModel.ServiceEngineers = HttpContext.Session.GetObjectFromJson<List<IdentityUser>>("ServiceEngineers") ?? new List<IdentityUser>();

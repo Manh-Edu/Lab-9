@@ -3,6 +3,7 @@ using ASC.DataAccess;
 using ASC.Web;
 using ASC.Web.Configuration;
 using ASC.Web.Data;
+using ASC.Web.Hubs;
 using ASC.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +41,10 @@ builder.Services.Configure<ApplicationSettings>(builder.Configuration.GetSection
 // MVC + Razor Pages
 builder.Services.AddControllersWithViews();
 
+// SignalR for real-time chat (Lab 12)
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IChatMessageStore, InMemoryChatMessageStore>();
+
 // Application services
 builder.Services.AddTransient<IEmailSender, AuthMessageSender>();
 builder.Services.AddTransient<ISmsSender, AuthMessageSender>();
@@ -65,8 +70,8 @@ else
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
-app.UseAuthentication();
 app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
 
 // Area routing must come before default routing
@@ -79,6 +84,9 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapRazorPages();
+
+// SignalR chat hub
+app.MapHub<ChatHub>("/chathub");
 
 // Seed identity data and load navigation cache
 using (var scope = app.Services.CreateScope())
